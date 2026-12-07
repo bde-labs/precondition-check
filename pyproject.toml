@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "precondition-check"
+version = "0.1.0"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+description = "Report the RFC 9110 status for one saved conditional request, and lint an unsafe write."
+keywords = ["http", "etag", "if-match", "rfc9110", "precondition", "validators", "lint"]
+
+[project.scripts]
+precondition-check = "precondition_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/precondition-check"
+Repository = "https://github.com/bde-labs/precondition-check"
+Issues = "https://github.com/bde-labs/precondition-check/issues"
+
+[tool.setuptools]
+packages = ["precondition_check"]
