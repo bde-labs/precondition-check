@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+cd "$(dirname "$0")" || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+failed=0
+python3 -B -m unittest discover -s tests -t . || failed=1
+python3 -B -m precondition_check evaluate samples/clean-match.txt >/dev/null || failed=1
+python3 -B -m precondition_check evaluate samples/fail-lost-update.txt >/dev/null && failed=1 || { code=$?; [ "$code" -eq 1 ] || failed=1; }
+output=$(python3 -B -m precondition_check lint samples/lint-protected.txt); code=$?
+[ "$code" -eq 0 ] && [ "$output" = 'lint: protected' ] || failed=1
+output=$(python3 -B -m precondition_check lint samples/lint-unprotected.txt); code=$?
+[ "$code" -eq 1 ] && [ "$output" = 'lint: unprotected' ] || failed=1
+output=$(python3 -B -m precondition_check 2>/dev/null); code=$?
+[ "$code" -eq 2 ] && [ -z "$output" ] || failed=1
+error=$(python3 -B -m precondition_check 2>&1 >/dev/null); code=$?
+[ "$code" -eq 2 ] && [ "$error" = 'unreadable: command' ] || failed=1
+if [ "$failed" -eq 0 ]; then
+    printf 'check: ok\n'
+else
+    printf 'check: FAILED\n'
+    exit 1
+fi
